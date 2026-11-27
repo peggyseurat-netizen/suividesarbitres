@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Charge Arbitre</title>
+<meta name="theme-color" content="#0B1F4E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Charge Arbitre">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <script src="config.js"></script>
 <style>
@@ -14,7 +21,7 @@
   --hdr:#0B1F4E;--hdr-2:#13306F;--hdr-ink:#FFFFFF;--hdr-ink2:#AAB8DC;--hdr-line:rgba(255,255,255,.14);
   --good:#1F8A4C;--good-soft:#DCF2E4;--warn:#C27A06;--warn-soft:#FBEED2;--bad:#C8281F;--bad-soft:#FADCDA;--info:#2A5BB5;--info-soft:#DEE8FA;
   --shadow:0 1px 2px rgba(11,22,51,.06),0 8px 24px -12px rgba(11,22,51,.18);
-  --t-match:#E0261C;--t-pma:#F5A623;--t-sl2:#E8730C;--t-vitesse:#1E9BE0;--t-force:#6A2FBF;--t-explo:#BE2BD1;--t-vivacite:#F2D21C;--t-compensation:#A11E1E;--t-aerobie:#F07AC0;--t-prevention:#F26D6D;--t-recup:#6CB33F;--t-autreAero:#C2278A;--t-autreForce:#9B7BD9;--t-repos:#C9CFD8;--t-blessure:#5B6473;--t-maladie:#7B8494;--t-kine:#A9B1BE;--t-osteo:#8E97A6;
+  --t-match:#E0261C;--t-pma:#F5A623;--t-sl2:#E8730C;--t-vitesse:#1E9BE0;--t-force:#6A2FBF;--t-explo:#BE2BD1;--t-vivacite:#F2D21C;--t-compensation:#A11E1E;--t-aerobie:#F07AC0;--t-prevention:#F26D6D;--t-recup:#6CB33F;--t-autreAero:#C2278A;--t-autreForce:#9B7BD9;--t-repos:#C9CFD8;--t-blessure:#5B6473;--t-maladie:#7B8494;--t-kine:#A9B1BE;--t-osteo:#8E97A6;--t-voyage:#B8C4D6;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -68,6 +75,11 @@ nav.tabs button .badge{position:absolute;top:6px;right:2px;background:var(--red)
 .banner.viewing{background:var(--gold);color:#0B1633}
 .banner.viewing .btn{border-color:#0B1633;color:#0B1633;background:transparent}
 .banner.offline{background:var(--warn-soft)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}.seg button{border:0;background:transparent;color:var(--ink2);padding:5px 10px;font:inherit;font-size:.82rem;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.cmt-grp{margin:10px 0 4px;display:flex;align-items:center;gap:8px}.cmt-grp button{border:0;background:transparent;color:var(--navy-2);font-weight:700;cursor:pointer;font:inherit;text-decoration:underline}
+.themes.need{outline:2px dashed var(--gold);outline-offset:4px;border-radius:4px}
+.banner.install{background:var(--navy);color:#fff;border-bottom:0}.banner.install .btn{border-color:rgba(255,255,255,.35);color:#fff;background:transparent}.banner.install .btn.primary{background:var(--red);border-color:var(--red)}
+.install-steps{display:grid;gap:8px}.install-steps div{padding:10px 12px;border:1px solid var(--line);border-radius:4px;border-left:4px solid var(--navy-2)}.install-steps b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:1.1rem;text-transform:uppercase;letter-spacing:.04em}
 
 main{max-width:1400px;margin:0 auto;padding:18px 22px 60px}
 section.view{display:none}
@@ -383,6 +395,7 @@ dialog::backdrop{background:rgba(11,31,78,.55)}
 <div class="banner example hidden" id="exampleBanner"><div class="in"><span class="grow"><b>Fiche exemple</b> — données fictives pour montrer l'application.</span><button class="btn sm primary" id="startMine">Commencer ma fiche</button></div></div>
 <div class="banner viewing hidden" id="viewingBanner"><div class="in"><span class="grow" id="viewingTxt"></span><button class="btn sm" id="backMine">Retour à l'espace coach</button></div></div>
 <div class="banner offline hidden" id="syncBanner"><div class="in"><span class="grow" id="syncTxt"></span></div></div>
+<div class="banner install hidden" id="installBanner"><div class="in"><span class="grow" id="installTxt">Ajoute <b>Charge Arbitre</b> à ton écran d'accueil pour l'ouvrir comme une application.</span><button class="btn sm primary hidden" id="installBtn">Installer</button><button class="btn sm" id="installHow">Comment faire</button><button class="btn sm ghost" id="installClose" aria-label="Fermer">✕</button></div></div>
 
 <main>
 <section class="view active" id="view-semaine">
@@ -400,7 +413,7 @@ dialog::backdrop{background:rgba(11,31,78,.55)}
     <div class="panel-b grid-wrap"><div class="wgrid" id="wgrid"></div></div>
   </div>
   <div class="cols">
-    <div class="panel" id="commentsPanel"><div class="panel-h"><h3>Commentaires du coach</h3><span class="small muted" id="cmtSub"></span></div><div class="panel-b"><div class="comments" id="comments"></div><div class="form" id="cmtForm" style="margin-top:10px"></div></div></div>
+    <div class="panel" id="commentsPanel"><div class="panel-h"><h3>Commentaires coach / arbitre</h3><span class="small muted" id="cmtSub"></span></div><div class="panel-b"><div class="seg" id="cmtMode" style="margin:0 0 10px"><button type="button" data-m="week" aria-pressed="true">Cette semaine</button><button type="button" data-m="all">Toutes les conversations</button></div><div class="comments" id="comments"></div><div class="form" id="cmtForm" style="margin-top:10px"></div></div></div>
     <div class="panel"><div class="panel-h"><h3>Charge journalière</h3><span class="small muted" id="weekChartSub"></span></div><div class="panel-b"><div class="chart" id="weekChart"></div><div class="legend" id="weekLegend"></div></div></div>
     <div class="panel"><div class="panel-h"><h3>Séances par thème</h3><span class="small muted">calculé automatiquement</span></div><div class="panel-b"><table class="counts" id="counts"></table></div></div>
     <div class="panel"><div class="panel-h"><h3>Données montre (Polar) et santé</h3></div><div class="panel-b"><div class="form two" id="weekPolar"></div></div></div>
@@ -445,8 +458,8 @@ dialog::backdrop{background:rgba(11,31,78,.55)}
     <div class="panel s6"><div class="panel-h"><h3>Profil et objectifs de la saison</h3></div><div class="panel-b"><div class="form" id="objForm"></div></div></div>
     <div class="panel s6"><div class="panel-h"><h3>Paramètres à individualiser</h3><span class="small muted">équivalences « en nombre de matchs »</span></div><div class="panel-b"><div class="form two" id="paramsForm"></div><div class="vmax-scale" id="vmaxScale" style="margin-top:12px"></div></div></div>
     <div class="panel s6"><div class="panel-h"><h3>Résultats des tests VMA</h3><span class="small muted">VMAi = VMA + 2 km/h</span></div><div class="panel-b"><table class="mini" id="vmaTable"></table><div class="chart" id="cVma" style="margin-top:10px"></div><div class="legend" id="lVma"></div></div></div>
-    <div class="panel s6"><div class="panel-h"><h3>Développement VMA — distances à 100 % VMAi</h3></div><div class="panel-b"><div class="form two" style="margin-bottom:10px"><div class="field"><label>Ta VMA (test continu, km/h)</label><input type="number" step="0.1" id="vmaRef"></div><div class="field"><label>VMAi (test intermittent)</label><input type="number" step="0.1" id="vmaiRef" readonly></div></div><table class="mini" id="vmaDist"></table></div></div>
-    <div class="panel s6"><div class="panel-h"><h3>Tests à blanc, FFF et FIFA</h3><span class="small muted">vitesse 40 m (s), SDS et test FIFA</span></div><div class="panel-b"><table class="mini" id="fieldTests"></table><button class="btn sm" id="addFieldTest" style="margin-top:8px">+ Ajouter une date</button></div></div>
+    <div class="panel s6"><div class="panel-h"><h3>Développement VMA — distances à 100 % VMAi</h3></div><div class="panel-b"><div class="form two" style="margin-bottom:10px"><div class="field"><label>Ta VMA (test continu, km/h)</label><input type="text" inputmode="decimal" id="vmaRef" placeholder="ex. 16"><div class="hint" id="vmaRefHint"></div></div><div class="field"><label>VMAi (test intermittent)</label><input type="text" inputmode="decimal" id="vmaiRef" placeholder="VMA + 2"><div class="hint" id="vmaiRefHint"></div></div></div><table class="mini" id="vmaDist"></table></div></div>
+    <div class="panel s6"><div class="panel-h"><h3>Tests à blanc, FFF et FIFA</h3><span class="small muted">40 m, sprint 30 m, CODA, ARIET, SDS et test FIFA</span></div><div class="panel-b"><table class="mini" id="fieldTests"></table><button class="btn sm" id="addFieldTest" style="margin-top:8px">+ Ajouter une date</button></div></div>
     <div class="panel s6 hidden" id="polarPanel"><div class="panel-h"><h3>Montre Polar</h3><span class="small muted">synchronisation automatique des séances</span></div><div class="panel-b"><div class="polar-status" id="polarStatus"></div><p class="small muted" style="margin:10px 0 0">Une fois connectée, chaque séance enregistrée avec ta montre apparaît dans ta semaine avec sa durée, sa distance, le temps en zone 5 et ta vitesse max. Tu n'as plus qu'à indiquer le thème et ton intensité ressentie (RPE).</p></div></div>
     <div class="panel s6"><div class="panel-h"><h3>Calcul de zone FC</h3><span class="small muted">zone = % × (FC max − FC repos) + FC repos</span></div><div class="panel-b"><div class="form two" id="fcForm"></div><div class="calc-out" id="fcOut" style="margin-top:10px"></div></div></div>
     <div class="panel s6"><div class="panel-h"><h3>Calcul de distance à % VMA</h3><span class="small muted">distance = VMA × % × durée</span></div><div class="panel-b"><div class="form two" id="distForm"></div><div class="calc-out" id="distOut" style="margin-top:10px"></div></div></div>
@@ -455,7 +468,7 @@ dialog::backdrop{background:rgba(11,31,78,.55)}
 </section>
 
 <section class="view" id="view-coach">
-  <div class="coach-head"><div class="title"><h2>Espace coach</h2></div><span class="period" id="coachSub"></span><span class="spacer" style="flex:1"></span><button class="btn sm" id="coachWebhook">Notifications Polar</button><button class="btn sm" id="coachRefresh">Actualiser</button></div>
+  <div class="coach-head"><div class="title"><h2>Espace coach</h2></div><span class="period" id="coachSub"></span><span class="spacer" style="flex:1"></span><button class="btn sm" id="coachBackup" title="Télécharge toutes les fiches (profils, semaines, commentaires)">Sauvegarde complète</button><button class="btn sm" id="coachWebhook">Notifications Polar</button><button class="btn sm" id="coachRefresh">Actualiser</button></div>
   <div class="stats" id="coachStats" style="margin-bottom:14px"></div>
   <div class="ref-cards" id="refCards"></div>
   <div class="panel" style="margin-bottom:14px"><div class="panel-h"><h3>Charge annuelle par semaine — tous les arbitres</h3><span class="small muted">UA par semaine · clique sur une case pour ouvrir la fiche à cette semaine</span></div><div class="panel-b heat" id="coachHeat"></div></div>
@@ -464,6 +477,7 @@ dialog::backdrop{background:rgba(11,31,78,.55)}
 
 <section class="view" id="view-aide">
   <div class="aide">
+    <div class="panel" id="installPanel"><div class="panel-h"><h3>Installer l'application sur ton téléphone</h3><span class="small muted">icône sur l'écran d'accueil, connexion mémorisée</span></div><div class="panel-b"><div class="install-steps"><div><b>iPhone / iPad (Safari)</b>Ouvre le site dans Safari → bouton <b style="display:inline;font-size:inherit">Partager</b> (carré avec une flèche) → <b style="display:inline;font-size:inherit">Sur l'écran d'accueil</b> → Ajouter. Avec Chrome sur iPhone : menu ⋯ → Ajouter à l'écran d'accueil.</div><div><b>Android (Chrome)</b>Menu ⋮ → <b style="display:inline;font-size:inherit">Installer l'application</b> (ou « Ajouter à l'écran d'accueil »), ou utilise le bouton Installer du bandeau quand il apparaît.</div><div><b>Ensuite</b>L'icône « Charge Arbitre » ouvre l'application en plein écran ; tu restes connecté d'une fois sur l'autre. Les saisies nécessitent une connexion internet.</div></div><div class="row" style="margin-top:10px"><button class="btn sm primary hidden" id="installBtn2">Installer maintenant</button></div></div></div>
     <div class="panel"><div class="panel-h"><h3>Calcul de la charge d'entraînement ou de match</h3></div><div class="panel-b">
       <div class="formula">Charge = Durée × Intensité</div>
       <ul>
@@ -538,8 +552,8 @@ dialog::backdrop{background:rgba(11,31,78,.55)}
     </div>
     <div class="field"><label>Thème <span class="muted small">(séance mixte : clique sur un 2<sup>e</sup> thème)</span></label><div class="themes" id="sThemes"></div></div>
     <div class="form two">
-      <div class="field"><label>Durée</label><div class="with-unit"><input type="number" id="sDur" min="0" step="1" inputmode="numeric"><span>min</span></div></div>
-      <div class="field"><label>Charge</label><div class="with-unit"><input type="number" id="sLoad" min="0" step="1" inputmode="numeric"><span>UA</span></div><div class="hint" id="sLoadHint">= durée × intensité (modifiable)</div></div>
+      <div class="field"><label>Durée</label><div class="with-unit"><input type="text" id="sDur" inputmode="decimal" autocomplete="off"><span>min</span></div></div>
+      <div class="field"><label>Charge</label><div class="with-unit"><input type="text" id="sLoad" inputmode="decimal" autocomplete="off"><span>UA</span></div><div class="hint" id="sLoadHint">= durée × intensité (modifiable)</div></div>
     </div>
     <div class="field"><label>Intensité ressentie (RPE, Borg 0–10)</label><div class="rpe" id="sRpe"></div><div class="rpe-lbl" id="sRpeLbl"></div></div>
     <div class="polar-box hidden" id="sPolar"></div>
@@ -572,8 +586,12 @@ const THEMES=[
  {id:'maladie',name:'Maladie',short:'Maladie',grp:'soin',light:false,ex:'jour de maladie (compté dans les jours de blessure/maladie)'},
  {id:'kine',name:'Kinésithérapie',short:'Kiné',grp:'soin',light:true,ex:'séance de kinésithérapie'},
  {id:'osteo',name:'Ostéopathie',short:'Ostéo',grp:'soin',light:true,ex:'séance d\'ostéopathie'},
+ {id:'voyage',name:'Voyage / Déplacement',short:'Voyage',grp:'soin',light:true,ex:'jour de voyage ou de déplacement (match, stage…)'},
 ];
 const isSoin=id=>(TH[id]||{}).grp==='soin';
+function lastVmaTest(){const vt=(S.vmaTests||[]).filter(t=>t.vma!=null).sort((a,b)=>(a.date||'').localeCompare(b.date||''));return vt.length?vt[vt.length-1].vma:null}
+function effVma(){return S.vmaRef??lastVmaTest()}
+function effVmai(){if(S.vmaiRef!=null)return S.vmaiRef;const v=effVma();return v!=null?v+2:null}
 const TH=Object.fromEntries(THEMES.map(t=>[t.id,t]));
 const tcolor=id=>getComputedStyle(document.documentElement).getPropertyValue('--t-'+id).trim();
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
@@ -584,7 +602,7 @@ const MONTHS_S=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sep
 const CATEGORIES=['ELITE','FFE1','FFE2','AFFE2','FFE3','JAFFE 1','JAFFE 2','JAFFE 3'];
 const BORG=['aucun effort','très très facile','très facile','facile','effort modéré','moyen','un peu dur','dur','très dur','très très dur','maximal'];
 const BORG_C=['#BFD3E6','#C9DDEA','#CFE7B9','#DDEFB0','#F5F0A8','#F6E48E','#F8D08A','#F6B37E','#F09070','#E86C6C','#D94A4A'];
-const APP_VERSION='4.5 · 20/09/2026';
+const APP_VERSION='4.8 · 27/11/2026';
 const CFG=window.APP_CONFIG||{};
 const ONLINE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 
@@ -593,7 +611,7 @@ function blankState(){return {version:1,example:false,
  profile:{nom:'',prenom:'',categorie:'FFE2',saison:'2026 - 2027',objectifs:''},
  season:{start:'2026-06-01',weeks:56},
  params:{vmax:26,kmMatch:9,miMatch:1000,hiMatch:400},
- vmaRef:15, vmaTests:[], fieldTests:[],
+ vmaRef:null, vmaiRef:null, vmaTests:[], fieldTests:[],
  fc:{repos:50,max:179,pct:90}, distCalc:{vma:17,pct:100,dur:10}, ignoredPolar:[],
  weeks:{}}}
 let S=blankState();
@@ -637,6 +655,8 @@ function newEval(){return {suivi:{c:'',t:''},nb:{c:'',t:''},spec:{c:'',t:''},coh
 function normEval(e){const o=newEval();if(!e)return o;for(const [k] of EVAL_CRIT){const v=e[k];if(v&&typeof v==='object')o[k]={c:v.c||'',t:v.t||''};else if(typeof v==='string')o[k]={c:'',t:v}}o.note=e.note||'';return o}
 function evalFilled(e){return e&&(EVAL_CRIT.some(([k])=>e[k]&&(e[k].c||e[k].t))||e.note)}
 function newWeek(){return {sessions:[],injuryDays:0,remarks:'',reath:'',menstru:'',cognitif:'',facteurs:'',cycle:'',km:null,mi:null,hi:null,vmax:null,zone5:null,eval:newEval()}}
+function isEmptyWeek(w){if(!w)return true;if((w.sessions||[]).length)return false;for(const f of ['km','mi','hi','vmax','zone5'])if(w[f]!=null&&w[f]!=='')return false;if(+w.injuryDays>0)return false;for(const f of ['remarks','reath','menstru','cognitif','facteurs','cycle'])if(w[f])return false;if(evalFilled(normEval(w.eval)))return false;if(w.cleared_at)return false;return true}
+let loadFailed=false;
 function weekData(k){if(!S.weeks[k])S.weeks[k]=newWeek();const w=S.weeks[k];w.eval=normEval(w.eval);w.sessions=w.sessions||[];return w}
 function evalMini(e){const m=el('span',{class:'ev-mini',title:'évaluation : suivi · séances · spécifiques · cohérence'});EVAL_CRIT.forEach(([k])=>{const i=el('i');if(e&&e[k]&&e[k].c)i.className='ev-'+e[k].c;m.append(i)});return m}
 const fmt=(n,d=0)=>n==null||isNaN(n)?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:0}).format(n);
@@ -683,14 +703,13 @@ function computeSeason(){
 function zoneOf(load){if(load<=0)return {cls:'neutral',txt:'aucune charge',color:'var(--line)'};if(load<1000)return {cls:'info',txt:'très faible',color:'var(--info)'};if(load<2000)return {cls:'info',txt:'faible',color:'var(--info)'};if(load<2500)return {cls:'good',txt:'zone cible',color:'var(--good)'};if(load<=3000)return {cls:'warn',txt:'élevée',color:'var(--warn)'};if(load<=6000)return {cls:'bad',txt:'très élevée',color:'var(--bad)'};return {cls:'bad',txt:'surentraînement',color:'var(--bad)'}}
 function weekAlerts(c,sun,w){const a=[];if(!w.sessions.length)return a;
   if(c.total<5)a.push(['warn',`${fmt(c.total,1)} séance(s) : minimum 5 par semaine`]);if(c.spec<3)a.push(['warn',`${fmt(c.spec,1)} séance(s) spécifique(s) : minimum 3`]);
-  if(c.loadHM>2500)a.push(['warn','Charge hors match > 2 500 UA : à ne pas répéter plusieurs semaines']);if(c.load>6000)a.push(['bad','Charge > 6 000 UA : risque de surentraînement']);
   if(c.mono!=null&&c.mono>2)a.push(['bad',`Monotonie ${fmt(c.mono,2)} > 2 : varier les charges journalières`]);if(c.strain!=null&&c.strain>10000)a.push(['bad','Contrainte > 10 000 : risque de blessure']);else if(c.strain!=null&&c.strain>6000)a.push(['warn','Contrainte > 6 000 : fatigue']);
   if(sun&&sun.ratio!=null){if(sun.ratio>1.5)a.push(['bad',`ACWR ${fmt(sun.ratio,2)} > 1,5 : montée de charge trop brusque`]);else if(sun.ratio<0.8)a.push(['warn',`ACWR ${fmt(sun.ratio,2)} < 0,8 : désentraînement`]);}
   if(w.vmax!=null&&S.params.vmax&&w.vmax<0.95*S.params.vmax)a.push(['warn',`Vmax de la semaine ${fmt(w.vmax,1)} km/h < 95 % de ta Vmax (${fmt(0.95*S.params.vmax,1)})`]);
   return a}
 
 /* ================= UI HELPERS ================= */
-const $=s=>document.querySelector(s);const el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k==='class')e.className=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),a[k]);else if(a[k]!=null)e.setAttribute(k,a[k])}for(const x of c){if(x==null)continue;e.append(x.nodeType?x:document.createTextNode(x))}return e};
+const $=s=>document.querySelector(s);const el=(t,a={},...c)=>{const e=document.createElement(t);if(t==='input'&&a.type==='number'){a=Object.assign({},a,{type:'text',inputmode:'decimal',autocomplete:'off'});delete a.step;delete a.min;delete a.max}for(const k in a){if(k==='class')e.className=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),a[k]);else if(a[k]!=null)e.setAttribute(k,a[k])}for(const x of c){if(x==null)continue;e.append(x.nodeType?x:document.createTextNode(x))}return e};
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
 const tip=$('#tip');function showTip(e,txt){tip.textContent=txt;tip.style.opacity=1;moveTip(e)}function moveTip(e){const x=e.clientX,y=e.clientY;const r=tip.getBoundingClientRect();tip.style.left=Math.min(x+14,innerWidth-r.width-8)+'px';tip.style.top=(y+16+r.height>innerHeight?y-r.height-10:y+16)+'px'}function hideTip(){tip.style.opacity=0}
 function inputField(label,attrs,extra){const f=el('div',{class:'field'});f.append(el('label',{},label));const tag=attrs.tag||'input';const at=Object.assign({},attrs);delete at.tag;const i=el(tag,at);if(readOnly)i.disabled=true;if(extra&&extra.unit){const u=el('div',{class:'with-unit'});u.append(i,el('span',{},extra.unit));f.append(u)}else f.append(i);if(extra&&extra.hint)f.append(el('div',{class:'hint'},extra.hint));f._input=i;return f}
@@ -755,13 +774,14 @@ function renderWeek(){
   if(!readOnly)hd.append(el('button',{class:'btn sm primary',onclick:()=>openSession(null,{day:0,slot:0})},'+ Ajouter une séance'));
   $('#gridHint').textContent=readOnly?'Fiche en lecture seule':'Clique sur un créneau pour ajouter une séance ou un match';
   const z=zoneOf(c.load);const K=$('#kpis');K.innerHTML='';
-  const hero=el('div',{class:'kpi hero'});hero.style.setProperty('--zone',z.color);hero.append(el('span',{class:'label'},'Charge hebdomadaire'),el('div',{class:'v'},fmt(c.load),el('small',{},'UA')),el('div',{class:'sub'},el('span',{class:'chip gold'},z.txt),' ',c.matches?`dont ${fmt(c.loadHM)} UA hors match`:'hors match'));K.append(hero);
+  const hero=el('div',{class:'kpi hero'});hero.style.setProperty('--zone',z.color);hero.append(el('span',{class:'label'},'Charge hebdomadaire'),el('div',{class:'v'},fmt(c.load),el('small',{},'UA')),el('div',{class:'sub'},el('span',{class:'chip gold'},z.txt)));K.append(hero);
   const kpi=(l,v,u,sub)=>{const k=el('div',{class:'kpi'});k.append(el('span',{class:'label'},l),el('div',{class:'v'},v,u?el('small',{},u):null),sub?el('div',{class:'sub'},sub):null);K.append(k)};
   kpi('Séances + matchs',fmt(c.total,1),'',`${fmt(c.spec,1)} spécifiques · ${fmt(c.comp,1)} complémentaires`);
   kpi('Matchs',fmt(c.matches),'',c.matches?`${fmt(c.load-c.loadHM)} UA`:'aucun match');
   const sun=computeSeason().days.find(d=>key(d.date)===key(wk.sunday));
   kpi('Ratio aigu / chronique',sun&&sun.ratio!=null?fmt(sun.ratio,2):'—','',sun&&sun.chronic!=null?`aiguë ${fmt(sun.acute)} · chronique ${fmt(sun.chronic)}`:'28 jours de données nécessaires');
   kpi('Monotonie',c.mono!=null?fmt(c.mono,2):'—','',c.strain!=null?`contrainte ${fmt(c.strain)}`:'charges identiques ou nulles');
+  kpi('Indice de forme',sun&&sun.forme!=null?(sun.forme>0?'+':'')+fmt(sun.forme):'—','',sun&&sun.forme!=null?(sun.forme>=0?'chronique − aiguë : fraîcheur':'chronique − aiguë : fatigue accumulée'):'28 jours de données nécessaires');
   const A=$('#alerts');A.innerHTML='';const als=weekAlerts(c,sun,w);
   if(c.pending)A.append(el('div',{class:'alert warn'},el('span',{class:'dot'}),`${c.pending} séance(s) Polar à qualifier : clique dessus pour indiquer le thème et l'intensité`));
   if(w.sessions.length){(als.length?als:[['good','Semaine conforme aux repères (5 séances, 3 spécifiques, charge variée)']]).forEach(([cls,txt])=>A.append(el('div',{class:'alert '+cls},el('span',{class:'dot'}),txt)))}
@@ -810,43 +830,55 @@ function renderWeek(){
 }
 
 /* ================= COMMENTS ================= */
+let cmtMode='week',cmtDraft='',cmtGeneral=false;
 function renderComments(wkKey){
   const panel=$('#commentsPanel');const list=$('#comments');const form=$('#cmtForm');list.innerHTML='';form.innerHTML='';
   if(!ONLINE){panel.classList.add('hidden');return}panel.classList.remove('hidden');
   const mine=comments.filter(c=>c.week_key===wkKey);const general=comments.filter(c=>!c.week_key);
-  $('#cmtSub').textContent=`${mine.length} sur cette semaine · ${general.length} général`;
+  $('#cmtSub').textContent=`${mine.length} sur cette semaine · ${general.length} général · ${comments.length} au total`;
+  $('#cmtMode').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===cmtMode?'true':'false');b.onclick=()=>{cmtMode=b.dataset.m;renderComments(wkKey)}});
   const show=(c)=>{const isMe=c.author_id===(me&&me.id);const d=el('div',{class:'cmt'+(c.author_role==='coach'?' coach':'')+(isMe?' mine':'')+(!isMe&&!c.read_at?' unread':'')});
-    d.append(el('div',{class:'meta'},el('span',{},isMe?'Moi':(c.author_name||'Coach')),el('span',{},fmtDateTime(c.created_at)),c.week_key?null:el('span',{},'général')),el('div',{class:'body'},c.body));list.append(d)};
-  if(!mine.length&&!general.length)list.append(el('div',{class:'small muted'},isCoach()?'Aucun commentaire pour cet arbitre. Écris-lui ci-dessous.':'Aucun commentaire du coach pour le moment.'));
-  mine.forEach(show);if(general.length){list.append(el('div',{class:'label',style:'margin-top:6px'},'Commentaires généraux'));general.forEach(show)}
-  const ta=el('textarea',{rows:2,placeholder:isCoach()?'Commentaire pour l\'arbitre…':'Répondre au coach…'});const f=el('div',{class:'field'});f.append(ta);
-  const chk=el('label',{class:'small muted'});const cb=el('input',{type:'checkbox'});chk.append(cb,' commentaire général (pas lié à la semaine)');
-  const btn=el('button',{class:'btn sm primary',onclick:async()=>{const body=ta.value.trim();if(!body)return;btn.disabled=true;try{await postComment(targetId(),cb.checked?null:wkKey,body);ta.value='';await loadComments(targetId());renderComments(wkKey);toast('Commentaire envoyé')}catch(e){toast('Envoi impossible : '+(e.message||e))}btn.disabled=false}},'Envoyer');
+    d.append(el('div',{class:'meta'},el('span',{},isMe?'Moi':(c.author_name||(c.author_role==='coach'?'Coach':'Arbitre'))),el('span',{},fmtDateTime(c.created_at)),c.week_key?null:el('span',{},'général')),el('div',{class:'body'},c.body));list.append(d)};
+  const wmap={};seasonWeeks().forEach(w=>wmap[w.key]=w);
+  const grpTitle=(k)=>{const w=wmap[k];const t=el('div',{class:'cmt-grp'});const b=el('button',{type:'button',onclick:()=>{sel=k;renderWeek()}},w?`S${w.iso} · ${fmtShort(w.monday)} → ${fmtShort(w.sunday)}`:k);t.append(b);if(k===wkKey)t.append(el('span',{class:'small muted'},'(semaine affichée)'));return t};
+  if(cmtMode==='week'){
+    if(!mine.length&&!general.length)list.append(el('div',{class:'small muted'},isCoach()?'Aucun commentaire sur cette semaine. Écris à l\'arbitre ci-dessous, ou consulte « Toutes les conversations ».':'Aucun commentaire du coach sur cette semaine.'));
+    mine.slice().sort((a,b)=>a.created_at.localeCompare(b.created_at)).forEach(show);
+    if(general.length){list.append(el('div',{class:'label',style:'margin-top:6px'},'Commentaires généraux'));general.slice().sort((a,b)=>a.created_at.localeCompare(b.created_at)).forEach(show)}
+  }else{
+    if(!comments.length)list.append(el('div',{class:'small muted'},'Aucune conversation pour le moment.'));
+    if(general.length){list.append(el('div',{class:'cmt-grp'},el('b',{},'Général (pas lié à une semaine)')));general.slice().sort((a,b)=>a.created_at.localeCompare(b.created_at)).forEach(show)}
+    const keys=[...new Set(comments.filter(c=>c.week_key).map(c=>c.week_key))].sort().reverse();
+    keys.forEach(k=>{list.append(grpTitle(k));comments.filter(c=>c.week_key===k).sort((a,b)=>a.created_at.localeCompare(b.created_at)).forEach(show)});
+  }
+  const ta=el('textarea',{rows:2,placeholder:isCoach()?'Commentaire pour l\'arbitre…':'Répondre au coach…'});ta.value=cmtDraft;ta.addEventListener('input',()=>{cmtDraft=ta.value});const f=el('div',{class:'field'});f.append(ta);
+  const chk=el('label',{class:'small muted'});const cb=el('input',{type:'checkbox'});cb.checked=cmtGeneral;cb.addEventListener('change',()=>{cmtGeneral=cb.checked});chk.append(cb,' commentaire général (pas lié à la semaine)');
+  const btn=el('button',{class:'btn sm primary',onclick:async()=>{const body=ta.value.trim();if(!body)return;btn.disabled=true;try{await postComment(targetId(),cb.checked?null:wkKey,body);cmtDraft='';cmtGeneral=false;await loadComments(targetId());renderComments(wkKey);toast(cb.checked?'Commentaire général envoyé':'Commentaire envoyé')}catch(e){toast('Envoi impossible : '+(e.message||e))}btn.disabled=false}},'Envoyer');
   form.append(f,el('div',{class:'row'},btn,chk));
-  if(me){const unread=comments.filter(c=>c.author_id!==me.id&&!c.read_at&&(c.week_key===wkKey||!c.week_key));if(unread.length)markRead(unread.map(c=>c.id))}
+  if(me){const unread=comments.filter(c=>c.author_id!==me.id&&!c.read_at&&(cmtMode==='all'||c.week_key===wkKey||!c.week_key));if(unread.length)markRead(unread.map(c=>c.id))}
 }
 
 /* ================= SESSION DIALOG ================= */
-const dlg=$('#dlg');let editing=null,dTheme='pma',dTheme2=null,dRpe=null,manualLoad=false;
+const dlg=$('#dlg');let editing=null,dTheme=null,dTheme2=null,dRpe=null,manualLoad=false;
 function buildDialogStatics(){const sd=$('#sDay');DAYS.forEach((d,i)=>sd.append(el('option',{value:i},d)));const ss=$('#sSlot');SLOTS.forEach((s,i)=>ss.append(el('option',{value:i},s)));
   const T=$('#sThemes');const grp=n=>T.append(el('div',{class:'grp'},n));const btn=t=>{const b=el('button',{type:'button',class:t.light?'light':'',onclick:()=>pickTheme(t.id)},t.name);b.dataset.id=t.id;b.style.setProperty('--tc',tcolor(t.id));T.append(b)};
   btn(TH.match);grp('Spécifique arbitre');THEMES.filter(t=>t.grp==='spec').forEach(btn);grp('Complémentaire');THEMES.filter(t=>t.grp==='comp').forEach(btn);grp('Repos / Soin');THEMES.filter(t=>t.grp==='soin').forEach(btn);
   const R=$('#sRpe');for(let i=0;i<=10;i++){const b=el('button',{type:'button',onclick:()=>{dRpe=i;syncRpe();recalc()}},String(i));b.style.background=BORG_C[i];R.append(b)}
   $('#sDur').addEventListener('input',recalc);$('#sLoad').addEventListener('input',()=>{manualLoad=true;$('#sLoadHint').textContent='charge saisie manuellement'});
-  $('#sSave').addEventListener('click',saveSession);$('#sCancel').addEventListener('click',()=>dlg.close());$('#dlgClose').addEventListener('click',()=>dlg.close());$('#sDelete').addEventListener('click',()=>{if(editing){const w=weekData(sel);w.sessions=w.sessions.filter(s=>s.id!==editing.id);if(editing.polarId){S.ignoredPolar=S.ignoredPolar||[];S.ignoredPolar.push(editing.polarId);applyPolarWeek(sel)}save();dlg.close();renderWeek();toast('Séance supprimée')}});
+  $('#sSave').addEventListener('click',saveSession);$('#sCancel').addEventListener('click',()=>dlg.close());$('#dlgClose').addEventListener('click',()=>dlg.close());$('#sDelete').addEventListener('click',()=>{if(editing){const w=weekData(sel);w.sessions=w.sessions.filter(s=>s.id!==editing.id);if(!w.sessions.length)w.cleared_at=new Date().toISOString();if(editing.polarId){S.ignoredPolar=S.ignoredPolar||[];S.ignoredPolar.push(editing.polarId);applyPolarWeek(sel)}save();dlg.close();renderWeek();toast('Séance supprimée')}});
   ['#sDur','#sLoad','#sNote'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveSession()}}));
 }
 function pickTheme(id){if(isSoin(id)){dTheme=id;dTheme2=null}else if(dTheme===id){if(dTheme2){dTheme=dTheme2;dTheme2=null}}else if(dTheme2===id){dTheme2=null}else if(!dTheme||isSoin(dTheme)){dTheme=id}else{dTheme2=id}syncThemes()}
-function syncThemes(){const soin=isSoin(dTheme);$('#sLoad').closest('.form').style.opacity=soin?'.45':'1';$('#sRpe').parentElement.style.opacity=soin?'.45':'1';$('#sLoadHint').textContent=soin?'pas de charge pour Repos / Soin':(manualLoad?'charge saisie manuellement':'= durée × intensité (modifiable)');$('#sThemes').querySelectorAll('button').forEach(b=>{const on=b.dataset.id===dTheme||b.dataset.id===dTheme2;b.setAttribute('aria-pressed',on?'true':'false');b.textContent=(dTheme2&&(b.dataset.id===dTheme2||b.dataset.id===dTheme)?'½ ':'')+TH[b.dataset.id].name})}
+function syncThemes(){const soin=isSoin(dTheme);$('#sThemes').classList.toggle('need',!dTheme);$('#sLoad').closest('.form').style.opacity=soin?'.45':'1';$('#sRpe').parentElement.style.opacity=soin?'.45':'1';if(soin)$('#sLoadHint').textContent='pas de charge pour Repos / Soin';else if(manualLoad)$('#sLoadHint').textContent='charge saisie manuellement';else recalc();$('#sThemes').querySelectorAll('button').forEach(b=>{const on=b.dataset.id===dTheme||b.dataset.id===dTheme2;b.setAttribute('aria-pressed',on?'true':'false');b.textContent=(dTheme2&&(b.dataset.id===dTheme2||b.dataset.id===dTheme)?'½ ':'')+TH[b.dataset.id].name})}
 function syncRpe(){$('#sRpe').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===dRpe?'true':'false'));$('#sRpeLbl').textContent=dRpe!=null?`${dRpe} — ${BORG[dRpe]}`:'choisis une intensité'}
 function recalc(){if(manualLoad)return;const d=num($('#sDur').value);if(d!=null&&dRpe!=null){$('#sLoad').value=Math.round(d*dRpe);$('#sLoadHint').textContent=`= ${d} min × ${dRpe}`}else{$('#sLoadHint').textContent='= durée × intensité (modifiable)'}}
 function openSession(s,pos){if(readOnly)return;editing=s;manualLoad=false;
   const PB=$('#sPolar');PB.classList.toggle('hidden',!(s&&s.polar));if(s&&s.polar){const pz=s.polar;PB.innerHTML='';const it=(l,v)=>{const d=el('div');d.append(el('b',{},v),l);PB.append(d)};it('Séance Polar',sportLabel(pz.sport||s.note));it('Distance',pz.dist?fmt(pz.dist/1000,2)+' km':'—');it('FC moy / max',pz.hrAvg?`${pz.hrAvg} / ${pz.hrMax||'–'}`:'—');it('Zone 5',mmss(pz.zone5||0));it('Vitesse max',pz.vmax?fmt(pz.vmax,1)+' km/h':'—');it('> 19 km/h',fmt(sumBins(pz.bins,19,44))+' m')}
   if(s){$('#dlgTitle').textContent=s.pending?'Qualifier la séance Polar':'Modifier la séance';$('#sDay').value=s.day;$('#sSlot').value=s.slot;dTheme=s.theme;dTheme2=s.theme2||null;dRpe=s.rpe??null;$('#sDur').value=s.dur??'';$('#sLoad').value=s.load??'';$('#sNote').value=s.note||'';manualLoad=!!s.manual;$('#sDelete').classList.remove('hidden');$('#sLoadHint').textContent=manualLoad?'charge saisie manuellement':'= durée × intensité (modifiable)'}
-  else{$('#dlgTitle').textContent='Nouvelle séance';$('#sDay').value=pos.day;$('#sSlot').value=pos.slot;dTheme='pma';dTheme2=null;dRpe=null;$('#sDur').value='';$('#sLoad').value='';$('#sNote').value='';$('#sDelete').classList.add('hidden');$('#sLoadHint').textContent='= durée × intensité (modifiable)'}
+  else{$('#dlgTitle').textContent='Nouvelle séance';$('#sDay').value=pos.day;$('#sSlot').value=pos.slot;dTheme=null;dTheme2=null;dRpe=null;$('#sDur').value='';$('#sLoad').value='';$('#sNote').value='';$('#sDelete').classList.add('hidden');$('#sLoadHint').textContent='= durée × intensité (modifiable)'}
   syncThemes();syncRpe();dlg.showModal();setTimeout(()=>$('#sDur').focus(),30)}
-function saveSession(){let load=num($('#sLoad').value);if(isSoin(dTheme)){load=0}if(load==null||load<0){toast('Indique une durée et une intensité, ou saisis la charge directement');$('#sDur').focus();return}
-  const w=weekData(sel);const obj={id:editing?editing.id:uid(),day:+$('#sDay').value,slot:+$('#sSlot').value,theme:dTheme||'pma',theme2:dTheme2,dur:num($('#sDur').value),rpe:dRpe,load:Math.round(load),manual:manualLoad,note:$('#sNote').value.trim()};
+function saveSession(){if(!dTheme){toast('Choisis d\'abord la thématique de la séance');$('#sThemes').scrollIntoView({block:'nearest'});return}let load=num($('#sLoad').value);if(isSoin(dTheme)){load=0}if(load==null||load<0){toast('Indique une durée et une intensité, ou saisis la charge directement');$('#sDur').focus();return}
+  const w=weekData(sel);const obj={id:editing?editing.id:uid(),day:+$('#sDay').value,slot:+$('#sSlot').value,theme:dTheme,theme2:dTheme2,dur:num($('#sDur').value),rpe:dRpe,load:Math.round(load),manual:manualLoad,note:$('#sNote').value.trim()};
   if(editing&&editing.polar){obj.polar=editing.polar;obj.polarId=editing.polarId;obj.source='polar';obj.pending=false}
   if(editing){const i=w.sessions.findIndex(x=>x.id===editing.id);w.sessions[i]=obj}else w.sessions.push(obj);if(obj.polar)applyPolarWeek(sel);save();dlg.close();renderWeek();toast(editing?(editing.pending?'Séance qualifiée':'Séance modifiée'):'Séance ajoutée')}
 
@@ -913,13 +945,13 @@ function renderProfil(){
   if(!readOnly){const addTr=el('tr');addTr.append(el('td',{colspan:4},el('button',{class:'btn sm',onclick:()=>{S.vmaTests.push({date:todayKey(),vma:null});save();renderProfil()}},'+ Ajouter un test')));VT.append(addTr)}
   const vt=S.vmaTests.filter(t=>t.vma!=null).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   if(vt.length){chart($('#cVma'),{cats:vt.map(t=>t.date?fmtShort(fromKey(t.date)):'?'),series:[{name:'VMA',type:'line',values:vt.map(t=>t.vma),color:'var(--navy-2)'},{name:'VMAi',type:'line',values:vt.map(t=>t.vma+2),color:'var(--gold)'}],height:160,yTicks:3,fmt:v=>fmt(v,0),tipFn:i=>`${vt[i].date}\nVMA ${fmt(vt[i].vma,1)} · VMAi ${fmt(vt[i].vma+2,1)}`});legend($('#lVma'),[{name:'VMA (test continu)',color:'var(--navy-2)',line:true},{name:'VMAi (test intermittent)',color:'var(--gold)',line:true}])}else{$('#cVma').innerHTML='';$('#lVma').innerHTML=''}
-  const vr=$('#vmaRef');vr.value=S.vmaRef??'';vr.disabled=readOnly;vr.onchange=()=>{S.vmaRef=num(vr.value);save();renderProfil()};const vi=S.vmaRef!=null?S.vmaRef+2:null;$('#vmaiRef').value=vi!=null?fmt(vi,1):'';
+  const vr=$('#vmaRef');const lt=lastVmaTest();vr.value=S.vmaRef!=null?fmt(S.vmaRef,1):'';vr.placeholder=lt!=null?fmt(lt,1)+' (dernier test)':'ex. 16';vr.disabled=readOnly;vr.onchange=()=>{S.vmaRef=num(vr.value);save();renderProfil()};$('#vmaRefHint').textContent=lt!=null?`dernier test : ${fmt(lt,1)} km/h — laisse vide pour l'utiliser`:'saisis ta VMA ou ajoute un test ci-dessus';const vi=effVmai();const vir=$('#vmaiRef');vir.value=S.vmaiRef!=null?fmt(S.vmaiRef,1):'';vir.placeholder=vi!=null?fmt(vi,1)+' (VMA + 2)':'VMA + 2';vir.disabled=readOnly;vir.onchange=()=>{S.vmaiRef=num(vir.value);save();renderProfil()};$('#vmaiRefHint').textContent=S.vmaiRef!=null?'VMAi mesurée (test intermittent : 30-15 IFT, ARIET…)':'par défaut VMA + 2 ; saisis ta VMAi si tu as fait un test intermittent';
   const VD=$('#vmaDist');VD.innerHTML='';const h2=el('tr');['Format','Effort (s)','Distance (m)'].forEach(h=>h2.append(el('th',{},h)));VD.append(h2);
   [['7/13',7,0],['10/20',10,0],['15/15',15,0],['15/15 avec 1 changement de direction',15,-5],['30/30',30,0],['30/30 avec 1 changement de direction',30,-5]].forEach(([n,t,adj])=>{const tr=el('tr');tr.append(el('td',{},n),el('td',{},String(t)),el('td',{class:'calc'},vi!=null?fmt(vi*1000*t/3600+adj,1):'—'));VD.append(tr)});
-  const FT=$('#fieldTests');FT.innerHTML='';const h3=el('tr');['Date','40 m essai 1','40 m essai 2','40 m essai 3','SDS','FIFA',''].forEach(h=>h3.append(el('th',{},h)));FT.append(h3);
+  const FT=$('#fieldTests');FT.innerHTML='';const h3=el('tr');['Date','40 m essai 1','40 m essai 2','40 m essai 3','Sprint 30 m (s)','CODA (s)','ARIET (palier)','SDS','FIFA',''].forEach(h=>h3.append(el('th',{},h)));FT.append(h3);
   S.fieldTests.forEach((t,i)=>{const tr=el('tr');const mk=(prop,type)=>{const inp=el('input',{type,step:'0.01',value:t[prop]??''});inp.disabled=readOnly;inp.addEventListener('change',()=>{t[prop]=type==='number'?num(inp.value):inp.value;save()});return el('td',{},inp)};
-    tr.append(mk('date','date'),mk('v1','number'),mk('v2','number'),mk('v3','number'),mk('sds','text'),mk('fifa','text'),el('td',{},readOnly?null:el('button',{class:'btn sm ghost',onclick:()=>{S.fieldTests.splice(i,1);save();renderProfil()},title:'Supprimer'},'✕')));FT.append(tr)});
-  if(!S.fieldTests.length){const tr=el('tr');tr.append(el('td',{colspan:7,class:'muted small'},'Aucun test saisi.'));FT.append(tr)}
+    tr.append(mk('date','date'),mk('v1','number'),mk('v2','number'),mk('v3','number'),mk('s30','number'),mk('coda','number'),mk('ariet','text'),mk('sds','text'),mk('fifa','text'),el('td',{},readOnly?null:el('button',{class:'btn sm ghost',onclick:()=>{S.fieldTests.splice(i,1);save();renderProfil()},title:'Supprimer'},'✕')));FT.append(tr)});
+  if(!S.fieldTests.length){const tr=el('tr');tr.append(el('td',{colspan:10,class:'muted small'},'Aucun test saisi.'));FT.append(tr)}
   $('#addFieldTest').classList.toggle('hidden',readOnly);$('#addFieldTest').onclick=()=>{S.fieldTests.push({date:todayKey()});save();renderProfil()};
   const FC=$('#fcForm');FC.innerHTML='';const fcf=(label,prop,unit)=>{const f=inputField(label,{type:'number',step:'any'},{unit});f._input.disabled=false;bind(f._input,()=>S.fc[prop],v=>S.fc[prop]=num(v),{event:'input',after:renderCalcs});FC.append(f)};
   fcf('FC repos','repos','bpm');fcf('FC max','max','bpm');fcf('% de travail','pct','%');
@@ -942,7 +974,7 @@ function renderAide(){const B=$('#borgScale');B.innerHTML='';BORG.forEach((l,i)=
 function exportJSON(){const data=JSON.stringify(Object.assign({},S,{example:false}),null,1);const name=`charge-arbitre-${[S.profile.nom,S.profile.prenom].filter(Boolean).join('-')||'fiche'}-${todayKey()}.json`;$('#jsonBox').value=data;download(name,data,'application/json')}
 async function download(name,data,mime){try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:name,data});toast('Fichier enregistré');return}}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){toast(e.code==='declined'?'Enregistrement annulé':'Patiente un instant puis réessaie');return}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.append(a);a.click();a.remove();toast('Téléchargement lancé')}catch(e){toast('Téléchargement bloqué : utilise la copie manuelle')}}
-function importJSON(txt){if(readOnly)return;try{const o=JSON.parse(txt);if(!o||o.version!==1||!o.weeks)throw 0;const keep=S.profile;S=Object.assign(blankState(),o);S.example=false;if(ONLINE&&me){S.profile.nom=S.profile.nom||keep.nom;S.profile.prenom=S.profile.prenom||keep.prenom}save();if(ONLINE)syncAll();sel=null;renderAll();toast('Fiche importée')}catch(e){toast('Fichier non reconnu')}}
+function importJSON(txt){if(readOnly)return;try{const o=JSON.parse(txt);if(!o||o.version!==1||!o.weeks)throw 0;const keep=S.profile;const prevWeeks=S.weeks;S=Object.assign(blankState(),o);S.example=false;if(ONLINE&&me){S.profile.nom=S.profile.nom||keep.nom;S.profile.prenom=S.profile.prenom||keep.prenom;const merged=Object.assign({},prevWeeks);for(const k in o.weeks){if(!isEmptyWeek(o.weeks[k]))merged[k]=o.weeks[k]}S.weeks=merged}save();if(ONLINE)syncAll();sel=null;renderAll();toast('Fiche importée')}catch(e){toast('Fichier non reconnu')}}
 function exportCSV(){const R=computeSeason();const rows=[['Semaine','Lundi','Dimanche','Charge','Charge hors match','Séances+matchs','Spécifiques','Complémentaires','Matchs','Monotonie','Contrainte','ACWR','Km','Moy. intensité (m)','HI (m)','Vmax','Zone 5 (s)','Jours blessure','Remarques'].concat(THEMES.map(t=>'Nb '+t.name))];
   R.rows.forEach((r,i)=>{const sun=R.days[i*7+6];rows.push(['S'+r.wk.iso,r.wk.key,key(r.wk.sunday),r.load,r.loadHM,r.total,r.spec,r.comp,r.matches,r.mono!=null?r.mono.toFixed(2):'',r.strain!=null?Math.round(r.strain):'',sun&&sun.ratio!=null?sun.ratio.toFixed(2):'',r.w.km??'',r.w.mi??'',r.w.hi??'',r.w.vmax??'',r.w.zone5??'',r.injury,(r.w.remarks||'').replace(/\s+/g,' ')].concat(THEMES.map(t=>r.counts[t.id])))});
   const csv='\uFEFF'+rows.map(r=>r.map(v=>{const s=String(v??'').replace(/"/g,'""');return /[;"\n]/.test(s)?'"'+s+'"':s}).join(';')).join('\n');download(`charge-arbitre-semaines-${todayKey()}.csv`,csv,'text/csv')}
@@ -962,17 +994,17 @@ function exampleState(){const st=blankState();st.example=true;st.profile={nom:'E
   return st}
 
 /* ================= ONLINE (Supabase) ================= */
-const stateToProfileRow=()=>({nom:S.profile.nom||'',prenom:S.profile.prenom||'',categorie:S.profile.categorie||'FFE2',saison:S.profile.saison||'',settings:{season:S.season,params:S.params,vmaRef:S.vmaRef,vmaTests:S.vmaTests,fieldTests:S.fieldTests,fc:S.fc,distCalc:S.distCalc,objectifs:S.profile.objectifs||'',ignoredPolar:S.ignoredPolar||[]},updated_at:new Date().toISOString()});
+const stateToProfileRow=()=>({nom:S.profile.nom||'',prenom:S.profile.prenom||'',categorie:S.profile.categorie||'FFE2',saison:S.profile.saison||'',settings:{season:S.season,params:S.params,vmaRef:S.vmaRef,vmaiRef:S.vmaiRef,vmaTests:S.vmaTests,fieldTests:S.fieldTests,fc:S.fc,distCalc:S.distCalc,objectifs:S.profile.objectifs||'',ignoredPolar:S.ignoredPolar||[]},updated_at:new Date().toISOString()});
 function stateFromRows(profile,weekRows){const st=blankState();const g=profile.settings||{};st.profile={nom:profile.nom||'',prenom:profile.prenom||'',categorie:profile.categorie||'FFE2',saison:profile.saison||'2026 - 2027',objectifs:g.objectifs||''};
-  if(g.season)st.season=g.season;if(g.params)st.params=g.params;if(g.vmaRef!=null)st.vmaRef=g.vmaRef;if(g.vmaTests)st.vmaTests=g.vmaTests;if(g.fieldTests)st.fieldTests=g.fieldTests;if(g.fc)st.fc=g.fc;if(g.distCalc)st.distCalc=g.distCalc;if(g.ignoredPolar)st.ignoredPolar=g.ignoredPolar;
+  if(g.season)st.season=g.season;if(g.params)st.params=g.params;if(g.vmaRef!=null)st.vmaRef=g.vmaRef;if(g.vmaiRef!=null)st.vmaiRef=g.vmaiRef;if(g.vmaTests)st.vmaTests=g.vmaTests;if(g.fieldTests)st.fieldTests=g.fieldTests;if(g.fc)st.fc=g.fc;if(g.distCalc)st.distCalc=g.distCalc;if(g.ignoredPolar)st.ignoredPolar=g.ignoredPolar;
   for(const r of weekRows)st.weeks[r.week_key]=Object.assign(newWeek(),r.data||{});return st}
 let synced={profile:'',weeks:{}},syncT=null,syncing=false;
 function snapshotSynced(){synced.profile=JSON.stringify(stateToProfileRow().settings)+S.profile.nom+S.profile.prenom+S.profile.categorie+S.profile.saison;synced.weeks={};for(const k in S.weeks)synced.weeks[k]=JSON.stringify(S.weeks[k])}
 function scheduleSync(){clearTimeout(syncT);syncT=setTimeout(flushSync,900)}
-async function flushSync(){if(!sb||!me||viewing||syncing)return;syncing=true;const banner=$('#syncBanner');
+async function flushSync(){if(!sb||!me||viewing||syncing||loadFailed)return;syncing=true;const banner=$('#syncBanner');
   try{const pr=stateToProfileRow();const psig=JSON.stringify(pr.settings)+S.profile.nom+S.profile.prenom+S.profile.categorie+S.profile.saison;
     if(psig!==synced.profile){const {error}=await sb.from('profiles').update(pr).eq('id',me.id);if(error)throw error;synced.profile=psig;Object.assign(me,{nom:pr.nom,prenom:pr.prenom,categorie:pr.categorie,saison:pr.saison})}
-    const ups=[];for(const k in S.weeks){const j=JSON.stringify(S.weeks[k]);if(j!==synced.weeks[k])ups.push({user_id:me.id,week_key:k,data:S.weeks[k],updated_at:new Date().toISOString()})}
+    const ups=[];for(const k in S.weeks){const w=S.weeks[k];const j=JSON.stringify(w);if(j===synced.weeks[k])continue;const known=k in synced.weeks;if(isEmptyWeek(w)&&!known)continue;/* jamais de semaine vide créée */if(known&&isEmptyWeek(w)&&!w.cleared_at)continue;/* jamais d'effacement implicite */ups.push({user_id:me.id,week_key:k,data:w,updated_at:new Date().toISOString()})}
     if(ups.length){const {error}=await sb.from('weeks').upsert(ups,{onConflict:'user_id,week_key'});if(error)throw error;for(const u of ups)synced.weeks[u.week_key]=JSON.stringify(u.data)}
     banner.classList.add('hidden')}
   catch(e){console.error(e);$('#syncTxt').textContent='Synchronisation impossible pour le moment ('+(e.message||e)+'). Tes saisies restent enregistrées sur cet appareil ; nouvel essai automatique.';banner.classList.remove('hidden');setTimeout(scheduleSync,15000)}
@@ -997,7 +1029,8 @@ async function initOnline(){
 }
 async function afterLogin(user){$('#auth').classList.add('hidden');
   try{const {profile,state}=await loadUserState(user.id);me=profile;S=state;readOnly=false;viewing=null;snapshotSynced();saveLocal();await loadComments(me.id);await loadPolar(me.id);if(mergePolar())save()}
-  catch(e){console.error(e);const {data:p}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();if(!p){toast('Profil introuvable : vérifie l\'installation (schéma SQL).');showAuth();return}me=p;S=blankState();S.profile.nom=p.nom;S.profile.prenom=p.prenom;S.profile.categorie=p.categorie;snapshotSynced()}
+  catch(e){console.error(e);let p=null;try{p=(await sb.from('profiles').select('*').eq('id',user.id).maybeSingle()).data}catch(_){}if(!p){toast('Profil introuvable : vérifie l\'installation (schéma SQL).');showAuth();return}me=p;S=blankState();S.profile.nom=p.nom;S.profile.prenom=p.prenom;S.profile.categorie=p.categorie;snapshotSynced();loadFailed=true;readOnly=true;
+    $('#syncTxt').innerHTML='';$('#syncTxt').append(el('b',{},'Données indisponibles pour le moment'),' — la base n\'a pas répondu ('+(e.message||e)+'). Pour protéger tes données, la fiche est en lecture seule. ',el('button',{class:'btn sm',onclick:()=>location.reload()},'Réessayer'));$('#syncBanner').classList.remove('hidden')}
   $('#tabCoach').classList.toggle('hidden',!isCoach());
   const H=$('#hdrActions');H.innerHTML='';H.append(el('button',{class:'btn sm',onclick:async()=>{await sb.auth.signOut()}},'Déconnexion'));
   sel=null;renderAll();updateBadges();if(isCoach()){showView('coach')}
@@ -1078,7 +1111,7 @@ function mergePolar(){const ignored=new Set(S.ignoredPolar||[]);const have=new S
     added++;touched.add(mon)}
   touched.forEach(applyPolarWeek);return added}
 function applyPolarWeek(k){const w=weekData(k);const ps=w.sessions.filter(s=>s.polar);const a=w.polarAuto||(w.polarAuto={});if(!ps.length){for(const f of ['km','zone5','vmax','hi','mi'])if(a[f]){w[f]=null;a[f]=false}return}
-  const vma=Math.max(0,Math.floor(+S.vmaRef||15));const km=ps.reduce((x,s)=>x+(s.polar.dist||0),0)/1000,zone5=ps.reduce((x,s)=>x+(s.polar.zone5||0),0),vmax=Math.max(0,...ps.map(s=>s.polar.vmax||0)),hi=ps.reduce((x,s)=>x+sumBins(s.polar.bins,19,44),0),mi=ps.reduce((x,s)=>x+sumBins(s.polar.bins,vma,18),0);
+  const vma=Math.max(0,Math.floor(+effVma()||15));const km=ps.reduce((x,s)=>x+(s.polar.dist||0),0)/1000,zone5=ps.reduce((x,s)=>x+(s.polar.zone5||0),0),vmax=Math.max(0,...ps.map(s=>s.polar.vmax||0)),hi=ps.reduce((x,s)=>x+sumBins(s.polar.bins,19,44),0),mi=ps.reduce((x,s)=>x+sumBins(s.polar.bins,vma,18),0);
   const set=(f,v)=>{if(w[f]==null||a[f]){w[f]=v;a[f]=true}};set('km',Math.round(km*10)/10);set('zone5',Math.round(zone5));if(vmax>0)set('vmax',Math.round(vmax*10)/10);set('hi',Math.round(hi));set('mi',Math.round(mi))}
 async function polarSync(){const b=$('#btnPolarSync');if(b)b.disabled=true;try{const r=await callFn('polar-sync');await loadPolar(targetId());const n=mergePolar();if(n)save();renderWeek();toast(`${r.imported||0} séance(s) récupérée(s) · ${n} nouvelle(s) à qualifier`)}catch(e){toast('Synchronisation Polar : '+(e.message||e));if(/reconnecte/i.test(e.message||''))await loadPolar(targetId())}if(b)b.disabled=false}
 async function polarStart(){try{const {url}=await callFn('polar-auth','/start');location.href=url}catch(e){toast('Connexion Polar impossible : '+(e.message||e))}}
@@ -1125,16 +1158,30 @@ $('#todayW').onclick=()=>{const w=seasonWeeks();const tm=key(mondayOf(fromKey(to
 $('#startMine').onclick=()=>{if(confirm('Remplacer la fiche exemple par une fiche vide ?')){S=blankState();save();sel=null;renderAll();showView('profil');toast('Fiche vide créée — renseigne ton profil')}};
 $('#backMine').onclick=backToCoach;
 $('#btnExample').onclick=()=>{if(confirm('Charger la fiche exemple ? Les données actuelles seront remplacées.')){S=exampleState();save();sel=null;renderAll();showView('semaine')}};
-$('#btnReset').onclick=async()=>{if(!confirm('Vider toute la fiche ? Cette action est définitive.'))return;const keep=S.profile;S=blankState();if(ONLINE&&me){S.profile.nom=keep.nom;S.profile.prenom=keep.prenom;S.profile.categorie=keep.categorie;const {error}=await sb.from('weeks').delete().eq('user_id',me.id);if(error)toast('Suppression en ligne impossible : '+error.message);synced.weeks={}}save();if(ONLINE)syncAll();sel=null;renderAll()};
+$('#btnReset').onclick=async()=>{if(!confirm('Vider toute la fiche ? Cette action est définitive.'))return;const keep=S.profile;S=blankState();if(ONLINE&&me){S.profile.nom=keep.nom;S.profile.prenom=keep.prenom;S.profile.categorie=keep.categorie;const {error}=await sb.from('weeks').delete().eq('user_id',me.id);if(error){toast('Suppression en ligne impossible : '+error.message);return}synced.weeks={}}save();sel=null;renderAll()};
 $('#btnExport').onclick=exportJSON;$('#btnExportCsv').onclick=exportCSV;
 $('#fileImport').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importJSON(r.result);r.readAsText(f);e.target.value=''});
 $('#btnCopy').onclick=async()=>{$('#jsonBox').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('#jsonBox').value);toast('Copié')}catch(e){$('#jsonBox').select();toast('Sélectionne et copie le texte')}};
 $('#btnLoadBox').onclick=()=>importJSON($('#jsonBox').value);
 $('#coachRefresh').onclick=()=>{coachData=null;renderCoach()};
+$('#coachBackup').onclick=async()=>{try{const [{data:profiles},{data:weeks},{data:cm}]=await Promise.all([sb.from('profiles').select('*'),sb.from('weeks').select('*'),sb.from('comments').select('*')]);const dump={type:'charge-arbitre-backup',version:1,exported_at:new Date().toISOString(),profiles,weeks:(weeks||[]).filter(w=>!isEmptyWeek(w.data)),comments:cm||[]};download(`sauvegarde-charge-arbitre-${todayKey()}.json`,JSON.stringify(dump),'application/json')}catch(e){toast('Sauvegarde impossible : '+(e.message||e))}};
 $('#coachWebhook').onclick=async()=>{if(!confirm('Activer les notifications Polar ? Les séances des arbitres seront alors envoyées automatiquement par Polar dès leur synchronisation. (À faire une seule fois, après la configuration des secrets.)'))return;const b=$('#coachWebhook');b.disabled=true;try{const r=await callFn('polar-sync','/register-webhook');toast('Notifications Polar activées')}catch(e){alert('Activation impossible : '+(e.message||e))}b.disabled=false};
 window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{const act=document.querySelector('nav.tabs button[aria-selected="true"]').dataset.view;showView(act)},150)});
 window.addEventListener('beforeunload',()=>{if(syncT){flushSync()}});
 buildDialogStatics();$('#footVersion').textContent='Charge Arbitre · version '+APP_VERSION;
+/* ================= PWA ================= */
+(function(){const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  let deferred=null;const showBtns=v=>{$('#installBtn').classList.toggle('hidden',!v);$('#installBtn2').classList.toggle('hidden',!v)};
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showBtns(true)});
+  const doInstall=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;showBtns(false);if(r.outcome==='accepted'){$('#installBanner').classList.add('hidden');toast('Application installée')}};
+  $('#installBtn').onclick=doInstall;$('#installBtn2').onclick=doInstall;
+  $('#installHow').onclick=()=>{showView('aide');$('#installPanel').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#installClose').onclick=()=>{try{localStorage.setItem('ca-install-dismissed',String(Date.now()))}catch(e){}$('#installBanner').classList.add('hidden')};
+  let dismissed=0;try{dismissed=+localStorage.getItem('ca-install-dismissed')||0}catch(e){}
+  if(ONLINE&&isMobile&&!standalone&&Date.now()-dismissed>14*864e5){$('#installBanner').classList.remove('hidden')}
+  window.addEventListener('appinstalled',()=>{$('#installBanner').classList.add('hidden')});
+})();
 (async()=>{
   if(ONLINE){try{await initOnline();await handleRecovery()}catch(e){console.error(e);$('#syncTxt').textContent='Connexion au serveur impossible : mode hors-ligne sur cet appareil.';$('#syncBanner').classList.remove('hidden');if(!loadLocal())S=blankState();sel=null;renderAll()}}
   else{if(!loadLocal()){S=exampleState();saveLocal()}sel=null;renderAll()}
