@@ -1,0 +1,22 @@
+# Charge Arbitre — maintient le projet Supabase (plan gratuit) éveillé.
+# Le plan gratuit met le projet en pause après ~7 jours sans requête ;
+# ce robot GitHub interroge la base tous les 2 jours. Rien à configurer :
+# il lit l'URL et la clé publique dans charge-arbitre-app/config.js.
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: "17 6 */2 * *"   # tous les 2 jours à 06:17 UTC
+  workflow_dispatch:          # permet aussi de le lancer à la main (onglet Actions)
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping Supabase
+        run: |
+          URL=$(grep -o 'supabaseUrl: *"[^"]*"' charge-arbitre-app/config.js | sed 's/.*"\(.*\)"/\1/')
+          KEY=$(grep -o 'supabaseAnonKey: *"[^"]*"' charge-arbitre-app/config.js | sed 's/.*"\(.*\)"/\1/')
+          test -n "$URL" -a -n "$KEY" || { echo "config.js incomplet"; exit 1; }
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/profiles?select=id&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "HTTP $code"
+          case "$code" in 200|401|403) exit 0;; *) exit 1;; esac
